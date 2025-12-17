@@ -21,7 +21,7 @@ export class ReportsController {
   constructor(
     private readonly reportsService: ReportsService,
     @Inject(WINSTON_MODULE_PROVIDER) private readonly logger: Logger,
-  ) {}
+  ) { }
 
   @Post()
   @HttpCode(HttpStatus.CREATED)

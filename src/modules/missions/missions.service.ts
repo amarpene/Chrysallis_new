@@ -18,7 +18,7 @@ export class MissionsService {
     @InjectRepository(Mission)
     private readonly missionRepository: Repository<Mission>,
     @Inject(WINSTON_MODULE_PROVIDER) private readonly logger: Logger,
-  ) {}
+  ) { }
 
   async create(createMissionDto: CreateMissionDto): Promise<Mission> {
     try {

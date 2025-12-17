@@ -18,12 +18,12 @@ export class ReportsService {
     @InjectRepository(Report)
     private readonly reportRepository: Repository<Report>,
     @Inject(WINSTON_MODULE_PROVIDER) private readonly logger: Logger,
-  ) {}
+  ) { }
 
   async create(createReportDto: CreateReportDto): Promise<Report> {
     try {
-      const missionInfo = (createReportDto as any).missionId 
-        ? ` pour mission ${(createReportDto as any).missionId}` 
+      const missionInfo = (createReportDto as any).missionId
+        ? ` pour mission ${(createReportDto as any).missionId}`
         : '';
       this.logger.log(
         `📝 Création d'un rapport${missionInfo}`,

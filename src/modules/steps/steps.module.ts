@@ -5,9 +5,9 @@ import { StepsController } from './steps.controller';
 import { Step } from '../../entities/step.entity';
 
 @Module({
-  imports: [TypeOrmModule.forFeature([Step])],
-  controllers: [StepsController],
-  providers: [StepsService],
-  exports: [StepsService],
+    imports: [TypeOrmModule.forFeature([Step])],
+    controllers: [StepsController],
+    providers: [StepsService],
+    exports: [StepsService],
 })
-export class StepsModule {}
+export class StepsModule { }

@@ -41,7 +41,7 @@ async function bootstrap() {
     credentials: true,
     allowedHeaders: ['Content-Type', 'Authorization', 'Accept'],
   });
-  
+
   winstonLogger.log('✅ CORS activé pour: http://localhost:4200', 'Bootstrap');
 
   const port = process.env.PORT || 3000;
