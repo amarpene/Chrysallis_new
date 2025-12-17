@@ -9,8 +9,9 @@ export class AppController {
             version: '1.0.0',
             description: 'Service de gestion des opérations pour agence de renseignement',
             endpoints: {
+                auth: '/auth',
                 missions: '/missions',
-                reports: '/reports',
+                chat: 'ws://localhost:3000 (Socket.IO)',
             },
             documentation: 'https://github.com/amarpene/chrysallis',
         };

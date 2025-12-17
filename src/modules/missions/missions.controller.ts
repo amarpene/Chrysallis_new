@@ -87,5 +87,63 @@ export class MissionsController {
       'MissionsController',
     );
   }
+
+  // Steps endpoints
+  @Get(':id/steps')
+  async getSteps(@Param('id') missionId: string) {
+    return this.missionsService.getStepsForMission(missionId);
+  }
+
+  @Post(':id/steps')
+  async addStep(@Param('id') missionId: string, @Body() stepData: any) {
+    return this.missionsService.addStep(missionId, stepData);
+  }
+
+  @Patch(':id/steps/:stepId')
+  async updateStep(
+    @Param('id') missionId: string,
+    @Param('stepId') stepId: string,
+    @Body() stepData: any,
+  ) {
+    return this.missionsService.updateStep(missionId, stepId, stepData);
+  }
+
+  @Delete(':id/steps/:stepId')
+  @HttpCode(HttpStatus.NO_CONTENT)
+  async deleteStep(
+    @Param('id') missionId: string,
+    @Param('stepId') stepId: string,
+  ) {
+    await this.missionsService.deleteStep(missionId, stepId);
+  }
+
+  // Reports endpoints
+  @Get(':id/reports')
+  async getReports(@Param('id') missionId: string) {
+    return this.missionsService.getReportsForMission(missionId);
+  }
+
+  @Post(':id/reports')
+  async addReport(@Param('id') missionId: string, @Body() reportData: any) {
+    return this.missionsService.addReport(missionId, reportData);
+  }
+
+  @Patch(':id/reports/:reportId')
+  async updateReport(
+    @Param('id') missionId: string,
+    @Param('reportId') reportId: string,
+    @Body() reportData: any,
+  ) {
+    return this.missionsService.updateReport(missionId, reportId, reportData);
+  }
+
+  @Delete(':id/reports/:reportId')
+  @HttpCode(HttpStatus.NO_CONTENT)
+  async deleteReport(
+    @Param('id') missionId: string,
+    @Param('reportId') reportId: string,
+  ) {
+    await this.missionsService.deleteReport(missionId, reportId);
+  }
 }
 

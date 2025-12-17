@@ -4,9 +4,7 @@ import {
   Column,
   CreateDateColumn,
   UpdateDateColumn,
-  OneToMany,
 } from 'typeorm';
-import { MissionDetail } from './mission-detail.entity';
 
 export enum MissionStatus {
   PLANNED = 'planned',
@@ -45,10 +43,5 @@ export class Mission {
 
   @UpdateDateColumn({ name: 'updated_at' })
   updatedAt: Date;
-
-  @OneToMany(() => MissionDetail, (detail) => detail.mission, {
-    cascade: true,
-  })
-  details: MissionDetail[];
 }
 

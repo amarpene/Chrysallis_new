@@ -16,6 +16,10 @@ import { ChatGateway } from '../chat/chat.gateway';
 
 @Injectable()
 export class MissionsService {
+  // Stockage temporaire en mémoire pour steps et reports
+  private stepsStore: Map<string, any[]> = new Map();
+  private reportsStore: Map<string, any[]> = new Map();
+
   constructor(
     @InjectRepository(Mission)
     private readonly missionRepository: Repository<Mission>,
@@ -54,9 +58,8 @@ export class MissionsService {
   }
 
   async findAll(): Promise<Mission[]> {
-    this.logger.log('🔎 Requête DB: SELECT missions avec relations', 'MissionsService');
+    this.logger.log('🔎 Requête DB: SELECT missions', 'MissionsService');
     const missions = await this.missionRepository.find({
-      relations: ['details'],
       order: { createdAt: 'DESC' },
     });
     this.logger.log(`💾 DB: ${missions.length} mission(s) trouvée(s)`, 'MissionsService');
@@ -66,7 +69,6 @@ export class MissionsService {
   async findOne(id: string): Promise<Mission> {
     const mission = await this.missionRepository.findOne({
       where: { id },
-      relations: ['details'],
     });
 
     if (!mission) {
@@ -138,5 +140,115 @@ export class MissionsService {
     });
 
     await this.missionRepository.remove(mission);
+  }
+
+  // Methods for steps with in-memory storage
+  async getStepsForMission(missionId: string): Promise<any[]> {
+    await this.findOne(missionId);
+    return this.stepsStore.get(missionId) || [];
+  }
+
+  async addStep(missionId: string, stepData: any): Promise<any> {
+    await this.findOne(missionId);
+    
+    const steps = this.stepsStore.get(missionId) || [];
+    const newStep = {
+      id: `step-${Date.now()}-${Math.random().toString(36).substr(2, 9)}`,
+      ...stepData,
+      missionId,
+      createdAt: new Date(),
+      updatedAt: new Date(),
+    };
+    
+    steps.push(newStep);
+    this.stepsStore.set(missionId, steps);
+    
+    this.logger.log(`✅ Step créé pour mission ${missionId}`, 'MissionsService');
+    return newStep;
+  }
+
+  async updateStep(missionId: string, stepId: string, stepData: any): Promise<any> {
+    await this.findOne(missionId);
+    
+    const steps = this.stepsStore.get(missionId) || [];
+    const stepIndex = steps.findIndex(s => s.id === stepId);
+    
+    if (stepIndex === -1) {
+      throw new NotFoundException(`Step ${stepId} non trouvé`);
+    }
+    
+    steps[stepIndex] = {
+      ...steps[stepIndex],
+      ...stepData,
+      updatedAt: new Date(),
+    };
+    
+    this.stepsStore.set(missionId, steps);
+    return steps[stepIndex];
+  }
+
+  async deleteStep(missionId: string, stepId: string): Promise<void> {
+    await this.findOne(missionId);
+    
+    const steps = this.stepsStore.get(missionId) || [];
+    const filteredSteps = steps.filter(s => s.id !== stepId);
+    
+    this.stepsStore.set(missionId, filteredSteps);
+    this.logger.log(`✅ Step ${stepId} supprimé`, 'MissionsService');
+  }
+
+  // Methods for reports with in-memory storage
+  async getReportsForMission(missionId: string): Promise<any[]> {
+    await this.findOne(missionId);
+    return this.reportsStore.get(missionId) || [];
+  }
+
+  async addReport(missionId: string, reportData: any): Promise<any> {
+    await this.findOne(missionId);
+    
+    const reports = this.reportsStore.get(missionId) || [];
+    const newReport = {
+      id: `report-${Date.now()}-${Math.random().toString(36).substr(2, 9)}`,
+      ...reportData,
+      missionId,
+      createdAt: new Date(),
+      updatedAt: new Date(),
+    };
+    
+    reports.push(newReport);
+    this.reportsStore.set(missionId, reports);
+    
+    this.logger.log(`✅ Report créé pour mission ${missionId}`, 'MissionsService');
+    return newReport;
+  }
+
+  async updateReport(missionId: string, reportId: string, reportData: any): Promise<any> {
+    await this.findOne(missionId);
+    
+    const reports = this.reportsStore.get(missionId) || [];
+    const reportIndex = reports.findIndex(r => r.id === reportId);
+    
+    if (reportIndex === -1) {
+      throw new NotFoundException(`Report ${reportId} non trouvé`);
+    }
+    
+    reports[reportIndex] = {
+      ...reports[reportIndex],
+      ...reportData,
+      updatedAt: new Date(),
+    };
+    
+    this.reportsStore.set(missionId, reports);
+    return reports[reportIndex];
+  }
+
+  async deleteReport(missionId: string, reportId: string): Promise<void> {
+    await this.findOne(missionId);
+    
+    const reports = this.reportsStore.get(missionId) || [];
+    const filteredReports = reports.filter(r => r.id !== reportId);
+    
+    this.reportsStore.set(missionId, filteredReports);
+    this.logger.log(`✅ Report ${reportId} supprimé`, 'MissionsService');
   }
 }
