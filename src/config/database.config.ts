@@ -1,7 +1,8 @@
 import { TypeOrmModuleOptions } from '@nestjs/typeorm';
 import { Mission } from '../entities/mission.entity';
 import { MissionDetail } from '../entities/mission-detail.entity';
-import { MissionReport } from '../entities/mission-report.entity';
+import { Report } from '../entities/report.entity';
+import { Step } from '../entities/step.entity';
 
 export const databaseConfig: TypeOrmModuleOptions = {
   type: 'postgres',
@@ -10,8 +11,8 @@ export const databaseConfig: TypeOrmModuleOptions = {
   username: process.env.DB_USERNAME || 'operations_user',
   password: process.env.DB_PASSWORD || 'operations_password',
   database: process.env.DB_DATABASE || 'operations_db',
-  entities: [Mission, MissionDetail, MissionReport],
-  synchronize: true, // Auto-sync in development
+  entities: [Mission, MissionDetail, Report, Step],
+  synchronize: true, // Activé pour créer les tables mission_steps et mission_reports
   logging: process.env.NODE_ENV === 'development',
 };
 

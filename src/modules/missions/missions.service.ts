@@ -2,18 +2,22 @@ import {
   Injectable,
   NotFoundException,
   BadRequestException,
+  Inject,
+  Logger,
 } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
 import { Mission } from '../../entities/mission.entity';
 import { CreateMissionDto } from './dto/create-mission.dto';
 import { UpdateMissionDto } from './dto/update-mission.dto';
+import { WINSTON_MODULE_PROVIDER } from 'nest-winston';
 
 @Injectable()
 export class MissionsService {
   constructor(
     @InjectRepository(Mission)
     private readonly missionRepository: Repository<Mission>,
+    @Inject(WINSTON_MODULE_PROVIDER) private readonly logger: Logger,
   ) {}
 
   async create(createMissionDto: CreateMissionDto): Promise<Mission> {
@@ -37,10 +41,13 @@ export class MissionsService {
   }
 
   async findAll(): Promise<Mission[]> {
-    return await this.missionRepository.find({
+    this.logger.log('🔎 Requête DB: SELECT missions avec relations', 'MissionsService');
+    const missions = await this.missionRepository.find({
       relations: ['details'],
       order: { createdAt: 'DESC' },
     });
+    this.logger.log(`💾 DB: ${missions.length} mission(s) trouvée(s)`, 'MissionsService');
+    return missions;
   }
 
   async findOne(id: string): Promise<Mission> {
