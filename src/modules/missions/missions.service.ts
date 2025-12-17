@@ -150,7 +150,7 @@ export class MissionsService {
 
   async addStep(missionId: string, stepData: any): Promise<any> {
     await this.findOne(missionId);
-    
+
     const steps = this.stepsStore.get(missionId) || [];
     const newStep = {
       id: `step-${Date.now()}-${Math.random().toString(36).substr(2, 9)}`,
@@ -159,40 +159,40 @@ export class MissionsService {
       createdAt: new Date(),
       updatedAt: new Date(),
     };
-    
+
     steps.push(newStep);
     this.stepsStore.set(missionId, steps);
-    
+
     this.logger.log(`✅ Step créé pour mission ${missionId}`, 'MissionsService');
     return newStep;
   }
 
   async updateStep(missionId: string, stepId: string, stepData: any): Promise<any> {
     await this.findOne(missionId);
-    
+
     const steps = this.stepsStore.get(missionId) || [];
     const stepIndex = steps.findIndex(s => s.id === stepId);
-    
+
     if (stepIndex === -1) {
       throw new NotFoundException(`Step ${stepId} non trouvé`);
     }
-    
+
     steps[stepIndex] = {
       ...steps[stepIndex],
       ...stepData,
       updatedAt: new Date(),
     };
-    
+
     this.stepsStore.set(missionId, steps);
     return steps[stepIndex];
   }
 
   async deleteStep(missionId: string, stepId: string): Promise<void> {
     await this.findOne(missionId);
-    
+
     const steps = this.stepsStore.get(missionId) || [];
     const filteredSteps = steps.filter(s => s.id !== stepId);
-    
+
     this.stepsStore.set(missionId, filteredSteps);
     this.logger.log(`✅ Step ${stepId} supprimé`, 'MissionsService');
   }
@@ -205,7 +205,7 @@ export class MissionsService {
 
   async addReport(missionId: string, reportData: any): Promise<any> {
     await this.findOne(missionId);
-    
+
     const reports = this.reportsStore.get(missionId) || [];
     const newReport = {
       id: `report-${Date.now()}-${Math.random().toString(36).substr(2, 9)}`,
@@ -214,40 +214,40 @@ export class MissionsService {
       createdAt: new Date(),
       updatedAt: new Date(),
     };
-    
+
     reports.push(newReport);
     this.reportsStore.set(missionId, reports);
-    
+
     this.logger.log(`✅ Report créé pour mission ${missionId}`, 'MissionsService');
     return newReport;
   }
 
   async updateReport(missionId: string, reportId: string, reportData: any): Promise<any> {
     await this.findOne(missionId);
-    
+
     const reports = this.reportsStore.get(missionId) || [];
     const reportIndex = reports.findIndex(r => r.id === reportId);
-    
+
     if (reportIndex === -1) {
       throw new NotFoundException(`Report ${reportId} non trouvé`);
     }
-    
+
     reports[reportIndex] = {
       ...reports[reportIndex],
       ...reportData,
       updatedAt: new Date(),
     };
-    
+
     this.reportsStore.set(missionId, reports);
     return reports[reportIndex];
   }
 
   async deleteReport(missionId: string, reportId: string): Promise<void> {
     await this.findOne(missionId);
-    
+
     const reports = this.reportsStore.get(missionId) || [];
     const filteredReports = reports.filter(r => r.id !== reportId);
-    
+
     this.reportsStore.set(missionId, filteredReports);
     this.logger.log(`✅ Report ${reportId} supprimé`, 'MissionsService');
   }
