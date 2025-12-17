@@ -4,13 +4,15 @@ import {
   BadRequestException,
   Inject,
   Logger,
+  forwardRef,
 } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
-import { Mission } from '../../entities/mission.entity';
+import { Mission, MissionStatus } from '../../entities/mission.entity';
 import { CreateMissionDto } from './dto/create-mission.dto';
 import { UpdateMissionDto } from './dto/update-mission.dto';
 import { WINSTON_MODULE_PROVIDER } from 'nest-winston';
+import { ChatGateway } from '../chat/chat.gateway';
 
 @Injectable()
 export class MissionsService {
@@ -18,6 +20,7 @@ export class MissionsService {
     @InjectRepository(Mission)
     private readonly missionRepository: Repository<Mission>,
     @Inject(WINSTON_MODULE_PROVIDER) private readonly logger: Logger,
+    @Inject(forwardRef(() => ChatGateway)) private readonly chatGateway: ChatGateway,
   ) { }
 
   async create(createMissionDto: CreateMissionDto): Promise<Mission> {
@@ -32,7 +35,17 @@ export class MissionsService {
           : null,
       });
 
-      return await this.missionRepository.save(mission);
+      const savedMission = await this.missionRepository.save(mission);
+
+      // Notification WebSocket
+      this.chatGateway.sendMissionNotification('mission-created', {
+        id: savedMission.id,
+        title: savedMission.title,
+        status: savedMission.status,
+        agentReferent: savedMission.agentReferent,
+      });
+
+      return savedMission;
     } catch (error) {
       throw new BadRequestException(
         `Erreur lors de la création de la mission: ${error.message}`,
@@ -65,6 +78,7 @@ export class MissionsService {
 
   async update(id: string, updateMissionDto: UpdateMissionDto): Promise<Mission> {
     const mission = await this.findOne(id);
+    const oldStatus = mission.status;
 
     if (updateMissionDto.title !== undefined) {
       mission.title = updateMissionDto.title;
@@ -90,12 +104,39 @@ export class MissionsService {
         : null;
     }
 
-    return await this.missionRepository.save(mission);
+    const updatedMission = await this.missionRepository.save(mission);
+
+    // Déterminer le type de notification
+    let notificationEvent = 'mission-updated';
+    if (updatedMission.status === MissionStatus.COMPLETED && oldStatus !== MissionStatus.COMPLETED) {
+      notificationEvent = 'mission-completed';
+    } else if ((updatedMission.status === MissionStatus.CANCELLED || updatedMission.status === MissionStatus.ABORTED) &&
+      (oldStatus !== MissionStatus.CANCELLED && oldStatus !== MissionStatus.ABORTED)) {
+      notificationEvent = 'mission-cancelled';
+    }
+
+    // Notification WebSocket
+    this.chatGateway.sendMissionNotification(notificationEvent, {
+      id: updatedMission.id,
+      title: updatedMission.title,
+      status: updatedMission.status,
+      agentReferent: updatedMission.agentReferent,
+      oldStatus,
+    });
+
+    return updatedMission;
   }
 
   async remove(id: string): Promise<void> {
     const mission = await this.findOne(id);
+
+    // Notification WebSocket avant suppression
+    this.chatGateway.sendMissionNotification('mission-deleted', {
+      id: mission.id,
+      title: mission.title,
+      status: mission.status,
+    });
+
     await this.missionRepository.remove(mission);
   }
 }
-
