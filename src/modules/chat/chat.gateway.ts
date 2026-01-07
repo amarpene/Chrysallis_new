@@ -168,4 +168,15 @@ export class ChatGateway implements OnGatewayConnection, OnGatewayDisconnect {
             timestamp: new Date(),
         });
     }
+
+    // Envoyer un événement à un utilisateur spécifique (par username)
+    sendToUser(username: string, event: string, payload: any) {
+        const user = Array.from(this.connectedUsers.values()).find(u => u.username === username);
+        if (user) {
+            this.logger.log(`📨 Envoi ciblé à ${username}: ${event}`, 'ChatGateway');
+            this.server.to(user.socketId).emit(event, payload);
+        } else {
+            this.logger.warn(`⚠️ Utilisateur ${username} non connecté pour ${event}`, 'ChatGateway');
+        }
+    }
 }

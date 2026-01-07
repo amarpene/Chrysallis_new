@@ -4,15 +4,12 @@ import {
   Column,
   CreateDateColumn,
   UpdateDateColumn,
+  OneToMany,
 } from 'typeorm';
-
-export enum MissionStatus {
-  PLANNED = 'planned',
-  IN_PROGRESS = 'in_progress',
-  COMPLETED = 'completed',
-  CANCELLED = 'cancelled',
-  ABORTED = 'aborted',
-}
+import { MissionStep } from './mission-step.entity';
+import { MissionReport } from './mission-report.entity';
+import { MissionAlert } from './mission-alert.entity';
+import { MissionStatus } from './mission-status.enum';
 
 @Entity('missions')
 export class Mission {
@@ -43,5 +40,14 @@ export class Mission {
 
   @UpdateDateColumn({ name: 'updated_at' })
   updatedAt: Date;
+
+  @OneToMany(() => MissionStep, s => s.mission)
+  steps: MissionStep[];
+
+  @OneToMany(() => MissionReport, r => r.mission)
+  reports: MissionReport[];
+
+  @OneToMany(() => MissionAlert, a => a.mission)
+  alerts: MissionAlert[];
 }
 

@@ -1,5 +1,5 @@
 import { IsString, IsEnum, IsDateString, IsOptional } from 'class-validator';
-import { MissionStatus } from '../../../entities/mission.entity';
+import { MissionStatus } from '../../../entities/mission-status.enum';
 
 export class CreateMissionDto {
   @IsString()

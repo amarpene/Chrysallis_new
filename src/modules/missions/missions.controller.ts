@@ -10,6 +10,7 @@ import {
   HttpStatus,
   Inject,
   Logger,
+  Query,
 } from '@nestjs/common';
 import { MissionsService } from './missions.service';
 import { CreateMissionDto } from './dto/create-mission.dto';
@@ -35,13 +36,13 @@ export class MissionsController {
       `✅ Mission créée avec succès - ID: ${mission.id}`,
       'MissionsController',
     );
-    return mission;
+    return { message: 'Mission créée avec succès', mission };
   }
 
   @Get()
-  async findAll() {
+  async findAll(@Query('assignedTo') assignedTo?: string) {
     this.logger.log('📋 Récupération de toutes les missions', 'MissionsController');
-    const missions = await this.missionsService.findAll();
+    const missions = await this.missionsService.findAll(assignedTo);
     this.logger.log(
       `✅ ${missions.length} mission(s) récupérée(s)`,
       'MissionsController',
@@ -71,11 +72,11 @@ export class MissionsController {
       `✅ Mission mise à jour: ${mission.title}`,
       'MissionsController',
     );
-    return mission;
+    return { message: 'Mission mise à jour avec succès', mission };
   }
 
   @Delete(':id')
-  @HttpCode(HttpStatus.NO_CONTENT)
+  @HttpCode(HttpStatus.OK)
   async remove(@Param('id') id: string) {
     this.logger.log(
       `🗑️  Suppression de la mission ID: ${id}`,
@@ -86,6 +87,7 @@ export class MissionsController {
       `✅ Mission supprimée avec succès`,
       'MissionsController',
     );
+    return { message: 'Mission supprimée avec succès' };
   }
 
   // Steps endpoints
@@ -125,7 +127,8 @@ export class MissionsController {
 
   @Post(':id/reports')
   async addReport(@Param('id') missionId: string, @Body() reportData: any) {
-    return this.missionsService.addReport(missionId, reportData);
+    const report = await this.missionsService.addReport(missionId, reportData);
+    return { message: 'Rapport créé avec succès', report };
   }
 
   @Patch(':id/reports/:reportId')
@@ -134,16 +137,18 @@ export class MissionsController {
     @Param('reportId') reportId: string,
     @Body() reportData: any,
   ) {
-    return this.missionsService.updateReport(missionId, reportId, reportData);
+    const report = await this.missionsService.updateReport(missionId, reportId, reportData);
+    return { message: 'Rapport mis à jour avec succès', report };
   }
 
   @Delete(':id/reports/:reportId')
-  @HttpCode(HttpStatus.NO_CONTENT)
+  @HttpCode(HttpStatus.OK)
   async deleteReport(
     @Param('id') missionId: string,
     @Param('reportId') reportId: string,
   ) {
     await this.missionsService.deleteReport(missionId, reportId);
+    return { message: 'Rapport supprimé avec succès' };
   }
 }
 

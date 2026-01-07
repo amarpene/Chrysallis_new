@@ -1,7 +1,9 @@
-import { Controller, Get } from '@nestjs/common';
+import { Controller, Get, Inject } from '@nestjs/common';
+import { DataSource } from 'typeorm';
 
 @Controller()
 export class AppController {
+    constructor(@Inject(DataSource) private readonly dataSource: DataSource) { }
     @Get()
     getApiInfo() {
         return {
@@ -18,10 +20,12 @@ export class AppController {
     }
 
     @Get('health')
-    healthCheck() {
-        return {
-            status: 'ok',
-            timestamp: new Date().toISOString(),
-        };
+    async healthCheck() {
+        try {
+            await this.dataSource.query('SELECT 1');
+            return { status: 'ok', db: 'up', timestamp: new Date().toISOString() };
+        } catch (e) {
+            return { status: 'degraded', db: 'down', error: e?.message ?? 'unknown', timestamp: new Date().toISOString() };
+        }
     }
 }
