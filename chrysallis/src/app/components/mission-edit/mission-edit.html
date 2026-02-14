@@ -1,0 +1,226 @@
+<div class="p-4 md:p-8 text-gray-100 min-h-screen font-sans">
+    @if (mission(); as m) {
+    <div class="max-w-7xl mx-auto">
+        <button (click)="goBack()"
+            class="mb-4 bg-gray-700 hover:bg-gray-600 text-white font-bold py-2 px-4 rounded-lg transition duration-300 ease-in-out flex items-center">
+            <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 mr-2" viewBox="0 0 20 20" fill="currentColor">
+                <path fill-rule="evenodd"
+                    d="M9.707 16.707a1 1 0 01-1.414 0l-6-6a1 1 0 010-1.414l6-6a1 1 0 011.414 1.414L5.414 9H17a1 1 0 110 2H5.414l4.293 4.293a1 1 0 010 1.414z"
+                    clip-rule="evenodd" />
+            </svg>
+            Back to Mission List
+        </button>
+
+        <header class="mb-8">
+            <h1 class="text-4xl font-bold text-cyan-400 tracking-wider uppercase">{{ m.title }}</h1>
+            <p class="text-lg text-gray-400">Mission Dossier</p>
+        </header>
+
+        <!-- Mission Details Form -->
+        <div class="bg-gray-800 p-6 rounded-lg shadow-lg mb-8">
+            <h2 class="text-2xl font-semibold mb-4 text-cyan-300 border-b-2 border-cyan-500 pb-2">Mission Parameters
+            </h2>
+            @if (infoMessage()) {
+            <div class="mb-4 bg-green-900/60 border border-green-700 text-green-200 px-4 py-2 rounded">{{ infoMessage()
+                }}</div>
+            }
+            @if (errorMessage()) {
+            <div class="mb-4 bg-red-900/60 border border-red-700 text-red-200 px-4 py-2 rounded">{{ errorMessage() }}
+            </div>
+            }
+            <form [formGroup]="missionForm" class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                <div>
+                    <label for="title" class="block text-sm font-medium text-gray-300 mb-1">Title</label>
+                    <input id="title" formControlName="title"
+                        class="w-full bg-gray-700 border border-gray-600 rounded-md py-2 px-3 text-white focus:outline-none focus:ring-2 focus:ring-cyan-500">
+                </div>
+                <div>
+                    <label for="agentReferent" class="block text-sm font-medium text-gray-300 mb-1">Lead Agent</label>
+                    <input id="agentReferent" formControlName="agentReferent"
+                        class="w-full bg-gray-700 border border-gray-600 rounded-md py-2 px-3 text-white focus:outline-none focus:ring-2 focus:ring-cyan-500">
+                </div>
+                <div>
+                    <label for="startDate" class="block text-sm font-medium text-gray-300 mb-1">Start Date</label>
+                    <input type="date" id="startDate" formControlName="startDate"
+                        class="w-full bg-gray-700 border border-gray-600 rounded-md py-2 px-3 text-white focus:outline-none focus:ring-2 focus:ring-cyan-500">
+                </div>
+                <div>
+                    <label for="endDate" class="block text-sm font-medium text-gray-300 mb-1">End Date</label>
+                    <input type="date" id="endDate" formControlName="endDate"
+                        class="w-full bg-gray-700 border border-gray-600 rounded-md py-2 px-3 text-white focus:outline-none focus:ring-2 focus:ring-cyan-500">
+                </div>
+                <div class="md:col-span-2">
+                    <label for="status" class="block text-sm font-medium text-gray-300 mb-1">Status</label>
+                    <select id="status" formControlName="status"
+                        class="w-full bg-gray-700 border border-gray-600 rounded-md py-2 px-3 text-white focus:outline-none focus:ring-2 focus:ring-cyan-500">
+                        @for(status of statuses; track status) {
+                        <option [value]="status">{{ status }}</option>
+                        }
+                    </select>
+                </div>
+            </form>
+            <div class="mt-4 flex gap-3">
+                @if (isAdmin()) {
+                <button (click)="saveMission()" [disabled]="saving() || missionForm.invalid"
+                    class="bg-green-600 hover:bg-green-500 disabled:bg-gray-600 text-white font-bold py-2 px-4 rounded-lg">
+                    {{ saving() ? 'Saving…' : 'Save Mission' }}
+                </button>
+                <button (click)="deleteMission()" [disabled]="deleting()"
+                    class="bg-red-600 hover:bg-red-500 disabled:bg-gray-600 text-white font-bold py-2 px-4 rounded-lg">
+                    {{ deleting() ? 'Deleting…' : 'Delete Mission' }}
+                </button>
+                } @else if (isAgent()) {
+                <button (click)="saveMission()" [disabled]="saving() || missionForm.invalid"
+                    class="bg-green-600 hover:bg-green-500 disabled:bg-gray-600 text-white font-bold py-2 px-4 rounded-lg">
+                    {{ saving() ? 'Saving…' : 'Update Status' }}
+                </button>
+                }
+            </div>
+        </div>
+
+        <!-- Mission Steps -->
+        <div class="bg-gray-800 p-6 rounded-lg shadow-lg mb-8">
+            <div class="flex justify-between items-center mb-4">
+                <h2 class="text-2xl font-semibold text-cyan-300 border-b-2 border-cyan-500 pb-2">Mission Steps</h2>
+                <button (click)="showAddStepForm.set(!showAddStepForm())"
+                    class="bg-cyan-600 hover:bg-cyan-500 text-white font-bold py-2 px-4 rounded-lg transition duration-300 ease-in-out">
+                    {{ showAddStepForm() ? 'Cancel' : 'Add Step' }}
+                </button>
+            </div>
+
+            @if(showAddStepForm()) {
+            <form [formGroup]="stepForm" (ngSubmit)="addStep()"
+                class="grid grid-cols-1 md:grid-cols-2 gap-6 p-4 bg-gray-700/50 rounded-lg mb-6">
+                <div class="md:col-span-2">
+                    <label for="stepDescription"
+                        class="block text-sm font-medium text-gray-300 mb-1">Description</label>
+                    <input id="stepDescription" formControlName="description"
+                        class="w-full bg-gray-700 border border-gray-600 rounded-md py-2 px-3 text-white focus:outline-none focus:ring-2 focus:ring-cyan-500">
+                </div>
+                <div>
+                    <label for="stepAgent" class="block text-sm font-medium text-gray-300 mb-1">Assigned Agent</label>
+                    <input id="stepAgent" formControlName="agentAssigned"
+                        class="w-full bg-gray-700 border border-gray-600 rounded-md py-2 px-3 text-white focus:outline-none focus:ring-2 focus:ring-cyan-500">
+                </div>
+                <div>
+                    <label for="stepLocation" class="block text-sm font-medium text-gray-300 mb-1">Location</label>
+                    <input id="stepLocation" formControlName="location"
+                        class="w-full bg-gray-700 border border-gray-600 rounded-md py-2 px-3 text-white focus:outline-none focus:ring-2 focus:ring-cyan-500">
+                </div>
+                <div>
+                    <label for="stepStartDate" class="block text-sm font-medium text-gray-300 mb-1">Start Date</label>
+                    <input type="date" id="stepStartDate" formControlName="startDate"
+                        class="w-full bg-gray-700 border border-gray-600 rounded-md py-2 px-3 text-white focus:outline-none focus:ring-2 focus:ring-cyan-500">
+                </div>
+                <div>
+                    <label for="stepEndDate" class="block text-sm font-medium text-gray-300 mb-1">End Date</label>
+                    <input type="date" id="stepEndDate" formControlName="endDate"
+                        class="w-full bg-gray-700 border border-gray-600 rounded-md py-2 px-3 text-white focus:outline-none focus:ring-2 focus:ring-cyan-500">
+                </div>
+                <div class="md:col-span-2">
+                    <label for="stepStatus" class="block text-sm font-medium text-gray-300 mb-1">Status</label>
+                    <select id="stepStatus" formControlName="status"
+                        class="w-full bg-gray-700 border border-gray-600 rounded-md py-2 px-3 text-white focus:outline-none focus:ring-2 focus:ring-cyan-500">
+                        @for(status of statuses; track status) {
+                        <option [value]="status">{{ status }}</option>
+                        }
+                    </select>
+                </div>
+                <div class="md:col-span-2 text-right">
+                    <button type="submit" [disabled]="stepForm.invalid" (ngSubmit)="addStep()" class="bg-green-600 hover:bg-green-500 disabled:bg-gray-500 text-white font-bold py-2 px-4
+                        rounded-lg transition duration-300 ease-in-out">Save
+                        Step</button>
+                </div>
+            </form>
+            }
+
+            <div class="space-y-4">
+                @for(step of steps(); track step.id) {
+                <div class="bg-gray-700 p-4 rounded-lg flex justify-between items-start">
+                    <div>
+                        <p class="font-semibold text-white">{{step.description}}</p>
+                        <p class="text-sm text-gray-300">Agent: {{step.agentAssigned}} | Location: {{step.location}}</p>
+                        <p class="text-sm text-gray-400">Due: {{step.endDate}}</p>
+                    </div>
+                    <div class="flex items-center space-x-2">
+                        <span
+                            [class]="'px-2 py-1 text-xs font-semibold rounded-full ' + getStatusClass(step.status)">{{step.status}}</span>
+                        <button (click)="deleteStep(step.id)" class="text-red-400 hover:text-red-300">
+                            <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" viewBox="0 0 20 20"
+                                fill="currentColor">
+                                <path fill-rule="evenodd"
+                                    d="M9 2a1 1 0 00-.894.553L7.382 4H4a1 1 0 000 2v10a2 2 0 002 2h8a2 2 0 002-2V6a1 1 0 100-2h-3.382l-.724-1.447A1 1 0 0011 2H9zM7 8a1 1 0 012 0v6a1 1 0 11-2 0V8zm4 0a1 1 0 012 0v6a1 1 0 11-2 0V8z"
+                                    clip-rule="evenodd" />
+                            </svg>
+                        </button>
+                    </div>
+                </div>
+                } @empty {
+                <p class="text-gray-400 italic">No steps defined for this mission.</p>
+                }
+            </div>
+        </div>
+
+        <!-- Mission Reports -->
+        <div class="bg-gray-800 p-6 rounded-lg shadow-lg">
+            <div class="flex justify-between items-center mb-4">
+                <h2 class="text-2xl font-semibold text-cyan-300 border-b-2 border-cyan-500 pb-2">Mission Reports</h2>
+                <button (click)="showAddReportForm.set(!showAddReportForm())"
+                    class="bg-cyan-600 hover:bg-cyan-500 text-white font-bold py-2 px-4 rounded-lg transition duration-300 ease-in-out">
+                    {{ showAddReportForm() ? 'Cancel' : 'Add Report' }}
+                </button>
+            </div>
+
+            @if(showAddReportForm()) {
+            <form [formGroup]="reportForm" (ngSubmit)="addReport()"
+                class="p-4 bg-gray-700/50 rounded-lg mb-6 space-y-4">
+                <div>
+                    <label for="reportDetails" class="block text-sm font-medium text-gray-300 mb-1">Details</label>
+                    <textarea id="reportDetails" formControlName="details" rows="4"
+                        class="w-full bg-gray-700 border border-gray-600 rounded-md py-2 px-3 text-white focus:outline-none focus:ring-2 focus:ring-cyan-500"></textarea>
+                </div>
+                <div>
+                    <label for="reportAuthor" class="block text-sm font-medium text-gray-300 mb-1">Author Agent</label>
+                    <input id="reportAuthor" formControlName="agentAuthor"
+                        class="w-full bg-gray-700 border border-gray-600 rounded-md py-2 px-3 text-white focus:outline-none focus:ring-2 focus:ring-cyan-500">
+                </div>
+                <div class="text-right">
+                    <button type="submit" [disabled]="reportForm.invalid"
+                        class="bg-green-600 hover:bg-green-500 disabled:bg-gray-500 text-white font-bold py-2 px-4 rounded-lg transition duration-300 ease-in-out">Save
+                        Report</button>
+                </div>
+            </form>
+            }
+
+            <div class="space-y-4">
+                @for(report of reports(); track report.id) {
+                <div class="bg-gray-700 p-4 rounded-lg flex justify-between items-start">
+                    <div>
+                        <p class="text-white">{{report.details}}</p>
+                        <p class="text-sm text-gray-300">By: {{report.agentAuthor}} on {{report.createdAt}}</p>
+                    </div>
+                    <button (click)="deleteReport(report.id)" class="text-red-400 hover:text-red-300">
+                        <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" viewBox="0 0 20 20" fill="currentColor">
+                            <path fill-rule="evenodd"
+                                d="M9 2a1 1 0 00-.894.553L7.382 4H4a1 1 0 000 2v10a2 2 0 002 2h8a2 2 0 002-2V6a1 1 0 100-2h-3.382l-.724-1.447A1 1 0 0011 2H9zM7 8a1 1 0 012 0v6a1 1 0 11-2 0V8zm4 0a1 1 0 012 0v6a1 1 0 11-2 0V8z"
+                                clip-rule="evenodd" />
+                        </svg>
+                    </button>
+                </div>
+                } @empty {
+                <p class="text-gray-400 italic">No reports filed for this mission.</p>
+                }
+            </div>
+        </div>
+    </div>
+    } @else {
+    <div class="flex flex-col items-center justify-center min-h-[calc(100vh-4rem)]">
+        <p class="text-2xl text-yellow-400 mb-4">Mission Dossier Not Found</p>
+        <p class="text-gray-400 mb-8">The requested mission could not be located.</p>
+        <button (click)="goBack()"
+            class="bg-cyan-600 hover:bg-cyan-500 text-white font-bold py-2 px-4 rounded-lg transition duration-300 ease-in-out">
+            Return to Mission List
+        </button>
+    </div>
+    }
+</div>
